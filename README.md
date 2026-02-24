@@ -3,19 +3,21 @@ Airflow + Snowflake (Enterprise Architecture)
 
 ![alt text](image.png)
 
+# 🚀 Modern Data Platform
+
 Proyecto de plataforma moderna de datos usando:
 
-🐳 Docker
+- 🐳 Docker  
+- 🌬 Apache Airflow 2.8  
+- ❄ Snowflake  
+- 🏗 Arquitectura por capas (RAW → STAGING → INTERMEDIATE → MARTS)  
+- ⚡ Orquestación con paralelismo  
 
-🌬 Apache Airflow 2.8
+---
 
-❄ Snowflake
+# 📂 Estructura del Proyecto
 
-🏗 Arquitectura por capas (RAW → STAGING → INTERMEDIATE → MARTS)
-
-⚡ Orquestación con paralelismo
-
-📂 Estructura del Proyecto
+```bash
 modern-data-platform/
 │
 ├── airflow/
@@ -26,38 +28,57 @@ modern-data-platform/
 │   └── docker-compose.yml
 │
 └── README.md
-🐳 1️⃣ Requisitos Previos
+```
+
+---
+
+# 🐳 1️⃣ Requisitos Previos
 
 Instalar:
 
-Docker Desktop (Windows/Mac)
-
-Git
-
-Cuenta Snowflake activa
+- Docker Desktop (Windows/Mac)
+- Git
+- Cuenta Snowflake activa
 
 Verificar instalación:
 
+```bash
 docker --version
 docker compose version
-🏗 2️⃣ Crear Estructura Base
+```
+
+---
+
+# 🏗 2️⃣ Crear Estructura Base
+
+```bash
 mkdir modern-data-platform
 cd modern-data-platform
 mkdir airflow
 cd airflow
 mkdir dags logs plugins
-🐳 3️⃣ Dockerfile (Instalar Providers)
+```
 
-Crear archivo Dockerfile:
+---
 
+# 🐳 3️⃣ Dockerfile (Instalar Providers)
+
+Crear archivo `Dockerfile`:
+
+```dockerfile
 FROM apache/airflow:2.8.1
 
 USER airflow
 RUN pip install --no-cache-dir apache-airflow-providers-snowflake
-⚙ 4️⃣ docker-compose.yml
+```
 
-Crear archivo docker-compose.yml:
+---
 
+# ⚙ 4️⃣ docker-compose.yml
+
+Crear archivo `docker-compose.yml`:
+
+```yaml
 services:
 
   postgres:
@@ -79,7 +100,6 @@ services:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-      AIRFLOW__CORE__TEST_CONNECTION: "Enabled"
     volumes:
       - ./dags:/opt/airflow/dags
       - ./logs:/opt/airflow/logs
@@ -106,7 +126,6 @@ services:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-      AIRFLOW__CORE__TEST_CONNECTION: "Enabled"
     volumes:
       - ./dags:/opt/airflow/dags
       - ./logs:/opt/airflow/logs
@@ -125,7 +144,6 @@ services:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-      AIRFLOW__CORE__TEST_CONNECTION: "Enabled"
     volumes:
       - ./dags:/opt/airflow/dags
       - ./logs:/opt/airflow/logs
@@ -134,31 +152,47 @@ services:
 
 volumes:
   postgres-db-volume:
-🚀 5️⃣ Levantar la Plataforma
+```
 
-Desde la carpeta airflow:
+---
 
+# 🚀 5️⃣ Levantar la Plataforma
+
+Desde la carpeta `airflow`:
+
+```bash
 docker compose build --no-cache
 docker compose up -d
+```
 
 Ver contenedores activos:
 
+```bash
 docker ps
-🌐 6️⃣ Acceder a Airflow
+```
+
+---
+
+# 🌐 6️⃣ Acceder a Airflow
 
 Abrir en navegador:
 
+```
 http://localhost:8080
+```
 
 Credenciales:
 
-Usuario: admin
-Password: admin123
-❄ 7️⃣ Configurar Snowflake
-Crear usuario técnico
+- Usuario: `admin`
+- Password: `admin123`
 
-Conectarse como ACCOUNTADMIN y ejecutar:
+---
 
+# ❄ 7️⃣ Configurar Snowflake
+
+Conectarse como `ACCOUNTADMIN` y ejecutar:
+
+```sql
 CREATE ROLE AIRFLOW_ROLE;
 
 CREATE USER AIRFLOW_USER
@@ -173,102 +207,118 @@ GRANT USAGE ON WAREHOUSE SNOWFLAKE_LEARNING_WH TO ROLE AIRFLOW_ROLE;
 GRANT USAGE ON DATABASE DBT_DEMO TO ROLE AIRFLOW_ROLE;
 GRANT USAGE ON SCHEMA DBT_DEMO.PUBLIC TO ROLE AIRFLOW_ROLE;
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA DBT_DEMO.PUBLIC TO ROLE AIRFLOW_ROLE;
-🔌 8️⃣ Crear Conexión Snowflake en Airflow
+```
+
+---
+
+# 🔌 8️⃣ Crear Conexión Snowflake en Airflow
 
 Ir a:
 
-Admin → Connections
+**Admin → Connections**
 
 Configurar:
 
-Conn Id: snowflake_default
-
-Conn Type: Snowflake
-
-Login: AIRFLOW_USER
-
-Password: Airflow123!
+- Conn Id: `snowflake_default`
+- Conn Type: `Snowflake`
+- Login: `AIRFLOW_USER`
+- Password: `Airflow123!`
 
 Extra JSON:
 
+```json
 {
   "account": "yoa58696.eastus2.azure",
   "warehouse": "SNOWFLAKE_LEARNING_WH",
   "database": "DBT_DEMO",
   "role": "AIRFLOW_ROLE"
 }
+```
 
-⚠ No agregar región.
+---
 
-📦 9️⃣ Cómo Agregar Nuevos Providers
-Paso 1 — Editar Dockerfile
+# 📦 9️⃣ Agregar Nuevos Providers
 
-Agregar:
+### Paso 1 — Editar Dockerfile
 
+```dockerfile
 RUN pip install apache-airflow-providers-<servicio>
+```
 
 Ejemplos:
 
-Snowflake → apache-airflow-providers-snowflake
+- Snowflake → apache-airflow-providers-snowflake  
+- HTTP → apache-airflow-providers-http  
+- Postgres → apache-airflow-providers-postgres  
+- dbt Cloud → apache-airflow-providers-dbt-cloud  
 
-HTTP → apache-airflow-providers-http
+### Paso 2 — Rebuild completo
 
-Postgres → apache-airflow-providers-postgres
-
-dbt Cloud → apache-airflow-providers-dbt-cloud
-
-Paso 2 — Rebuild completo
+```bash
 docker compose down -v
 docker compose build --no-cache
 docker compose up -d
-Paso 3 — Verificar instalación
+```
+
+### Paso 3 — Verificar instalación
+
+```bash
 docker exec -it airflow-webserver bash -c "python -c 'import airflow.providers.snowflake'"
+```
 
-Si no hay error → provider instalado correctamente.
+---
 
-🏗 Arquitectura Implementada
+# 🏗 Arquitectura Implementada
 
-Pipeline enterprise por capas:
-
+```
 INPUT
   ↓
 RAW
   ↓
-STAGING (limpieza y normalización)
+STAGING
   ↓
-INTERMEDIATE (joins y lógica negocio)
+INTERMEDIATE
   ↓
-MARTS (dimensiones y fact tables)
+MARTS
+```
 
 Características:
 
-TaskGroup
+- TaskGroup
+- Paralelismo
+- Dependencias explícitas
+- Orquestación completa en Snowflake
 
-Paralelismo
+---
 
-Dependencias explícitas
-
-Orquestación completa en Snowflake
-
-🔄 Comandos Útiles
+# 🔄 Comandos Útiles
 
 Reiniciar:
 
+```bash
 docker compose restart
+```
 
 Entrar al contenedor:
 
+```bash
 docker exec -it airflow-webserver bash
+```
 
 Listar usuarios:
 
+```bash
 airflow users list
-🎯 Resultado Final
+```
 
-✔ Plataforma reproducible
-✔ Arquitectura moderna
-✔ Orquestación real
-✔ Separación por capas
-✔ Paralelismo
-✔ Snowflake como Data Warehouse
-✔ Infraestructura lista para escalar
+---
+
+# 🎯 Resultado Final
+
+✔ Plataforma reproducible  
+✔ Arquitectura moderna  
+✔ Orquestación real  
+✔ Separación por capas  
+✔ Paralelismo  
+✔ Snowflake como Data Warehouse  
+✔ Infraestructura lista para escalar  
